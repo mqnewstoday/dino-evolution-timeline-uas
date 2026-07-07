@@ -66,22 +66,30 @@ button:focus-visible, select:focus-visible { outline: 3px solid #fff27a; outline
   position: fixed;
   inset: 0;
   z-index: 20;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Scrollable on short phones */
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 24px;
   background:
     linear-gradient(rgba(10, 9, 16, .72), rgba(10, 9, 16, .88)),
     repeating-linear-gradient(45deg, rgba(242,211,139,.08) 0 8px, transparent 8px 16px),
     #101018;
   transition: opacity .25s steps(4), visibility .25s steps(4);
+  -webkit-overflow-scrolling: touch;
 }
 .start-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .start-card {
   width: min(780px, 100%);
-  padding: clamp(24px, 5vw, 52px);
+  padding: clamp(16px, 5vw, 52px);
   border-radius: var(--radius);
   text-align: center;
   position: relative;
+  /* Allow card itself to shrink/grow on small screens */
+  flex-shrink: 0;
 }
 .start-card::before {
   content: "EDUCATIONAL EDITION";
@@ -159,6 +167,48 @@ button:focus-visible, select:focus-visible { outline: 3px solid #fff27a; outline
   .start-logo {
     height: 90px;
     margin: 0 auto;
+  }
+}
+
+/* Very small phones — ensure the start screen content compresses gracefully */
+@media (max-width: 430px) {
+  .start-screen {
+    padding: 16px 12px;
+    justify-content: flex-start;
+  }
+  .start-card {
+    padding: 14px 12px;
+  }
+  .start-card::before {
+    font-size: 0.65rem;
+    padding: 3px 6px;
+    right: 10px;
+    top: 10px;
+  }
+  .start-logo {
+    height: 72px;
+  }
+  .start-header h1 {
+    font-size: clamp(1.4rem, 8vw, 2.2rem);
+  }
+  .lead {
+    font-size: 0.88rem;
+    margin-bottom: 18px;
+  }
+  .mini-tips {
+    gap: 6px;
+  }
+  .mini-tips span {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .start-actions {
+    gap: 8px;
+  }
+  .start-actions .primary-btn,
+  .start-actions .ghost-btn {
+    padding: 10px 14px;
+    font-size: 0.85rem;
   }
 }
 .lead { color: var(--muted); font-size: clamp(.95rem, 2.2vw, 1.16rem); max-width: 660px; margin: 0 auto 26px; line-height: 1.65; }
@@ -585,15 +635,60 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   .era-node span { width: 16px; height: 16px; }
   .era-node strong { font-size: .68rem; line-height: 1.1; }
   .era-node em { font-size: .52rem; line-height: 1.1; }
-  .era-card { grid-template-columns: 1fr; }
+  .era-card { grid-template-columns: 1fr; position: relative; padding: 14px; }
   .dominance-chart { min-height: 120px; }
-  .dino-cards { grid-template-columns: 1fr; }
-  .viewer-shell { min-height: 300px; height: 360px; }
+  
+  /* Horizontal swiping card layout for Dino cards on mobile */
+  .dino-cards {
+    display: flex !important;
+    overflow-x: auto;
+    gap: 10px;
+    padding: 4px 4px 8px 4px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    margin-top: 8px;
+  }
+  .dino-card {
+    flex: 0 0 145px;
+    scroll-snap-align: start;
+    min-height: auto;
+    padding: 10px;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .dino-card strong {
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+  .dino-card .emoji {
+    font-size: 1.5rem;
+  }
+  
+  .viewer-shell { min-height: 280px; height: 320px; }
   .info-grid { grid-template-columns: 1fr; }
   .dex-grid { grid-template-columns: 1fr; }
   .mobile-dock { display: grid; }
   .toast { top: auto; bottom: calc(78px + var(--safe-bottom)); width: calc(100% - 30px); text-align: center; border-radius: 6px; }
   .start-card::before { position: static; display: inline-block; margin-bottom: 14px; }
+  
+  /* Reposition narrator play button so it flows with the text layout instead of overlapping */
+  #narratorPlayBtn {
+    position: static !important;
+    display: inline-flex;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    align-self: flex-start;
+  }
+  
+  /* Modal responsive sizing and scrollable container */
+  .modal {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-inner {
+    padding: 14px;
+    gap: 10px;
+  }
 }
 
 /* --- 2D Adventure Game Styles --- */
@@ -646,6 +741,15 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   object-fit: contain;
   z-index: 10;
   image-rendering: auto;
+}
+
+.adventure-logo {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #d9c88d;
+  border-radius: 6px;
+  padding: 2px;
+  box-shadow: none;
 }
 
 /* Floating HUD Header styling */
@@ -752,28 +856,41 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   }
   .mobile-controls-overlay {
     display: flex;
-    padding: 0 15px;
+    padding: 0 10px;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
+    bottom: 14px;
   }
   .mobile-control-btn {
-    padding: 12px 16px;
-    font-size: 0.85rem;
+    padding: 10px 12px;
+    font-size: 0.8rem;
     flex: 1;
     text-align: center;
     white-space: nowrap;
   }
   .adventure-hud-header {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    padding: 10px 16px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 8px 12px;
+  }
+  .adventure-hud-header > div {
+    gap: 8px !important;
   }
   .adventure-title-group h1 {
-    font-size: 1.3rem;
+    font-size: 1.1rem;
   }
   .adventure-hud-header .eyebrow {
-    font-size: 0.65rem;
+    display: none;
+  }
+  .adventure-logo {
+    width: 32px;
+    height: 32px;
+    padding: 1px;
+  }
+  .adventure-hud-header .primary-btn {
+    padding: 6px 10px;
+    font-size: 0.75rem;
   }
   .adventure-dino {
     height: 70px;
@@ -783,6 +900,54 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   .adventure-bg {
     background-size: auto 130%;
     background-position: 0 78%;
+  }
+}
+
+/* Very small phones — shrink battle controls to avoid cropping */
+@media (max-width: 430px) {
+  .mobile-controls-overlay {
+    padding: 0 8px;
+    gap: 5px;
+    bottom: 10px;
+  }
+  .mobile-control-btn {
+    padding: 9px 10px;
+    font-size: 0.72rem;
+    border-radius: 40px;
+  }
+  .adventure-hud-header {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 6px 10px;
+  }
+  .adventure-title-group h1 {
+    font-size: 0.95rem;
+  }
+  .adventure-logo {
+    width: 26px;
+    height: 26px;
+  }
+  .adventure-hud-header .primary-btn {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+  .adventure-dino {
+    height: 58px;
+  }
+  .adventure-robot {
+    height: 48px;
+  }
+  .ending-card {
+    padding: 20px 18px;
+    width: min(320px, 92%);
+  }
+  .ending-card h2 {
+    font-size: 1.6rem;
+  }
+  .ending-actions {
+    flex-direction: column;
+    gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

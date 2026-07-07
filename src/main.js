@@ -289,7 +289,7 @@ const state = {
 };
 
 const eraOrder = Object.keys(ERAS);
-let scene, camera, renderer, controls, loader, currentModel, currentMixer;
+let scene, camera, renderer, controls, loader, currentModel, currentMixer, currentLoadingPath = null;
 let humanModel = null, humanMixer = null;
 let currentDinoRenderedHeight = 3.1; // actual Y size of current dino in Three.js units
 let resizeObserver;
@@ -795,6 +795,9 @@ function resizeRenderer() {
 
 function loadModel(dino) {
   dom.loading3d.classList.remove('hidden');
+  const path = modelPath(dino.model);
+  currentLoadingPath = path;
+  
   if (currentModel) {
     scene.remove(currentModel);
     currentModel.traverse?.(obj => {
@@ -804,7 +807,16 @@ function loadModel(dino) {
     currentModel = null;
   }
   currentMixer = null;
-  loader.load(modelPath(dino.model), gltf => {
+  
+  loader.load(path, gltf => {
+    if (currentLoadingPath !== path) {
+      gltf.scene.traverse?.(obj => {
+        if (obj.geometry) obj.geometry.dispose?.();
+        if (obj.material) Array.isArray(obj.material) ? obj.material.forEach(m => m.dispose?.()) : obj.material.dispose?.();
+      });
+      return;
+    }
+    
     const model = gltf.scene;
     currentModel = normalizeModel(model, dino);
     
@@ -1445,21 +1457,7 @@ function triggerVictory() {
   }
 }
 
-/**
- * Open the fullscreen 2D Dino Adventure page.
- */
-function openAdventure() {
-  // Cancel any running animation loop FIRST to prevent multiple loops stacking up
-  if (adventureAnimFrameId) {
-    cancelAnimationFrame(adventureAnimFrameId);
-    adventureAnimFrameId = null;
-  }
-  state.adventureActive = true;
-  playBgMusic('adventure');
-  dom.adventureScreen?.classList.remove('hidden');
-
-  
-  // Pre-load all sprites (dino, robot, fire, damage, lose) if not already in browser cache
+function preloadAdventureAssets() {
   const preloader = [];
   for (let i = 1; i <= 9; i++) {
     preloader.push(`${BASE_URL}assets/img/dino-sprite/Dino${i}.png`);
@@ -1482,6 +1480,20 @@ function openAdventure() {
     const img = new Image();
     img.src = src;
   });
+}
+
+/**
+ * Open the fullscreen 2D Dino Adventure page.
+ */
+function openAdventure() {
+  // Cancel any running animation loop FIRST to prevent multiple loops stacking up
+  if (adventureAnimFrameId) {
+    cancelAnimationFrame(adventureAnimFrameId);
+    adventureAnimFrameId = null;
+  }
+  state.adventureActive = true;
+  playBgMusic('adventure');
+  dom.adventureScreen?.classList.remove('hidden');
   
   // Clean up any remaining visual elements
   dom.adventureStage?.querySelectorAll('.projectile').forEach(el => el.remove());
@@ -2255,6 +2267,7 @@ function boot() {
   applyGraphicsSettings();
   selectEra(state.era);
   updateDexCount();
+  preloadAdventureAssets();
   requestAnimationFrame(layoutTimelineNodes);
   showToast('Simulasi aktif: timeline interaktif + 3D viewer.');
 }
