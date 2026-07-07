@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101018" />
+    <title>Dino Evolution Timeline - Educational Edition</title>
+    <link rel="icon" type="image/png" href="./assets/logo/logo-DET.png" />
+  </head>
+  <body data-era="triassic">
+    <div id="app">
+      <section id="startScreen" class="start-screen">
+        <div class="start-card glass">
+          <div class="start-header">
+            <img src="./assets/logo/logo-DET.png" alt="DET Logo" class="start-logo" />
+            <div class="start-title-group">
+              <p class="eyebrow">Three.js Educational Simulation</p>
+              <h1>Dino Evolution Timeline</h1>
+            </div>
+          </div>
+          <p class="lead">
+            Jelajahi garis waktu evolusi dinosaurus dan pelajari perkembangan kehidupan mereka dari era Triassic hingga kepunahan massal melalui visualisasi interaktif, kuis sejarah, dan perbandingan ukuran.
+          </p>
+          <div class="start-actions">
+            <button id="startBtn" class="primary-btn">Mulai Eksplorasi</button>
+            <button id="howBtn" class="ghost-btn">Cara Main</button>
+            <button id="devBtn" class="ghost-btn">Pengembang</button>
+          </div>
+          <div class="mini-tips">
+            <span>Mouse/touch: klik era & dinosaurus</span>
+            <span>Keyboard: 1-4, ←/→, D, Q, S, C</span>
+          </div>
+        </div>
+      </section>
+
+      <header class="topbar glass">
+        <div class="brand">
+          <img src="./assets/logo/logo-DET.png" alt="DET Logo" class="brand-logo" />
+          <div>
+            <h1>Dino Evolution Timeline</h1>
+            <p>2.5D Timeline + 3D Dino Viewer</p>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="dinoDexBtn" class="hud-card" aria-label="Buka DinoDex">
+            <strong id="dexCount">0 / 12</strong>
+            <span>DinoDex</span>
+          </button>
+          <button id="quizBtn" class="icon-btn">Quiz</button>
+          <button id="settingsBtn" class="icon-btn">⚙</button>
+        </div>
+      </header>
+
+      <main class="game-layout">
+        <section class="timeline-zone glass">
+          <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+          <div id="eraVideoLayer" class="era-video-layer hidden" aria-hidden="true">
+            <video id="eraVideo" class="era-video" muted loop playsinline preload="metadata"></video>
+            <div class="era-video-overlay"></div>
+          </div>
+          <div class="era-background" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="mountain mountain-a"></div>
+            <div class="mountain mountain-b"></div>
+            <div class="forest forest-a"></div>
+            <div class="forest forest-b"></div>
+            <div class="meteor"></div>
+          </div>
+
+          <div class="timeline-header">
+            <div>
+              <p class="eyebrow">Evolution Route</p>
+              <h2 id="eraTitle">Triassic</h2>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+              <div class="dominance-pill">
+                <span>Dominasi</span>
+                <strong id="dominanceText">35%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-map" id="timelineMap">
+            <div class="timeline-scroll-content" id="timelineContent">
+              <svg class="timeline-svg" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-label="Peta timeline evolusi dinosaurus">
+                <defs>
+                  <linearGradient id="timelineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ff8b35"/>
+                    <stop offset="33%" stop-color="#64d388"/>
+                    <stop offset="67%" stop-color="#f6d15b"/>
+                    <stop offset="100%" stop-color="#ff4d5e"/>
+                  </linearGradient>
+                  <filter id="glow">
+                    <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                    <feMerge>
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path class="timeline-shadow" d="M 55 305 C 165 210, 250 330, 325 220 S 510 105, 575 172 S 742 270, 807 145 S 920 240, 955 365" />
+                <path id="timelinePath" class="timeline-path" d="M 55 305 C 165 210, 250 330, 325 220 S 510 105, 575 172 S 742 270, 807 145 S 920 240, 955 365" />
+              </svg>
+              <div class="era-node active" data-era="triassic" data-progress="0.015">
+                <span></span>
+                <div class="era-node-info">
+                  <strong>Triassic</strong>
+                  <em>252–201 MYA</em>
+                </div>
+                <button class="era-adventure-btn" data-era="triassic" title="Battle Robot">🗺️</button>
+              </div>
+              <div class="era-node" data-era="jurassic" data-progress="0.335">
+                <span></span>
+                <div class="era-node-info">
+                  <strong>Jurassic</strong>
+                  <em>201–145 MYA</em>
+                </div>
+                <button class="era-adventure-btn" data-era="jurassic" title="Battle Robot">🗺️</button>
+              </div>
+              <div class="era-node" data-era="cretaceous" data-progress="0.655">
+                <span></span>
+                <div class="era-node-info">
+                  <strong>Cretaceous</strong>
+                  <em>145–66 MYA</em>
+                </div>
+                <button class="era-adventure-btn" data-era="cretaceous" title="Battle Robot">🗺️</button>
+              </div>
+              <div class="era-node" data-era="extinction" data-progress="0.985">
+                <span></span>
+                <div class="era-node-info">
+                  <strong>Extinction</strong>
+                  <em>66 MYA</em>
+                </div>
+                <button class="era-adventure-btn" data-era="extinction" title="Battle Robot">🗺️</button>
+              </div>
+            </div>
+          </div>
+
+          <article class="era-card" style="position: relative;">
+            <button id="narratorPlayBtn" class="tiny-btn" style="position: absolute; top: 18px; right: 18px; padding: 6px 10px; font-size: 0.8rem; box-shadow: 2px 2px #05060a; cursor: pointer; white-space: nowrap; z-index: 5;">🔊 Putar Suara</button>
+            <div class="era-copy">
+              <p id="eraYears" class="era-years">252–201 juta tahun lalu</p>
+              <h3 id="eraSubtitle">Awal kemunculan dinosaurus</h3>
+              <p id="eraDescription"></p>
+            </div>
+            <div class="dominance-chart" aria-label="Grafik dominasi era">
+              <div class="bar"><span id="triassicBar"></span><label>Triassic</label></div>
+              <div class="bar"><span id="jurassicBar"></span><label>Jurassic</label></div>
+              <div class="bar"><span id="cretaceousBar"></span><label>Cretaceous</label></div>
+              <div class="bar"><span id="extinctionBar"></span><label>Extinction</label></div>
+            </div>
+          </article>
+
+          <section class="dino-strip" aria-label="Daftar dinosaurus pada era terpilih">
+            <div class="section-heading">
+              <h3 id="dinoStripTitle">Dinosaurus Era Ini</h3>
+              <button id="nextEraBtn" class="tiny-btn">Era berikutnya →</button>
+            </div>
+            <div id="dinoCards" class="dino-cards"></div>
+          </section>
+        </section>
+
+        <aside class="viewer-zone glass">
+          <div class="viewer-header">
+            <div>
+              <p class="eyebrow">3D Viewer</p>
+              <h2 id="dinoName">Coelophysis</h2>
+            </div>
+            <button id="compareBtn" class="ghost-btn small">Compare Size</button>
+          </div>
+          <div class="viewer-shell">
+            <canvas id="dinoCanvas" aria-label="Viewer model dinosaurus 3D"></canvas>
+            <div id="loading3d" class="loading3d">Memuat GLB...</div>
+            <div id="compareOverlay" class="compare-overlay hidden">
+              <div class="human-size"><span></span><strong>Manusia 1.7m</strong></div>
+              <div class="dino-size"><span id="dinoSizeBar"></span><strong id="dinoSizeLabel">Dino</strong></div>
+            </div>
+          </div>
+
+          <div class="viewer-actions">
+            <button id="prevDinoBtn" class="tiny-btn">← Dino</button>
+            <button id="autoRotateBtn" class="tiny-btn">Auto Rotate: ON</button>
+            <button id="nextDinoBtn" class="tiny-btn">Dino →</button>
+          </div>
+
+          <article class="info-panel">
+            <div class="info-tabs">
+              <button id="briefModeBtn" class="tab-btn active">Brief</button>
+              <button id="detailModeBtn" class="tab-btn">Detail</button>
+            </div>
+            <div id="dinoInfo"></div>
+          </article>
+        </aside>
+      </main>
+
+      <nav class="mobile-dock glass" aria-label="Mobile shortcut">
+        <button data-action="dex">DinoDex</button>
+        <button data-action="quiz">Quiz</button>
+        <button data-action="compare">Compare</button>
+        <button data-action="settings">Settings</button>
+      </nav>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <dialog id="settingsModal" class="modal glass">
+        <form method="dialog" class="modal-inner">
+          <div class="modal-head">
+            <h2>Pengaturan Grafik & Gameplay</h2>
+            <button class="close-btn">×</button>
+          </div>
+          <label>Quality Mode
+            <select id="qualitySelect">
+              <option value="low">Low - Mobile Friendly</option>
+              <option value="medium" selected>Medium - Balanced</option>
+              <option value="high">High - Desktop</option>
+            </select>
+          </label>
+          <label>Background Visual
+            <select id="backgroundModeSelect">
+              <option value="static">Static Retro Canvas - Paling Ringan</option>
+              <option value="video" selected>Video Loop Per Era - Medium/High</option>
+            </select>
+          </label>
+          <p id="videoStatus" class="modal-note video-status">Taruh file video di <code>public/videos/</code>. Mode Low otomatis memakai background statis agar mobile tetap ringan.</p>
+          <label class="check-row"><input id="particleToggle" type="checkbox" checked /> Aktifkan particle effect</label>
+          <label class="check-row"><input id="shadowToggle" type="checkbox" checked /> Aktifkan shadow ringan</label>
+          <label class="check-row"><input id="rotateToggle" type="checkbox" checked /> Auto rotate model 3D</label>
+          <label class="check-row"><input id="musicToggle" type="checkbox" checked /> Aktifkan Musik Latar</label>
+          <label class="check-row"><input id="narratorAutoplayToggle" type="checkbox" checked /> Autoplay Narasi Suara</label>
+          <label>Volume Musik Latar <span id="volumeValue">25%</span>
+            <input id="musicVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.25" style="width: 100%; accent-color: var(--accent); margin-top: 4px;" />
+          </label>
+          <label>Pilihan Musik Latar
+            <select id="musicSelect">
+              <option value="musik1">Musik Tema 1</option>
+              <option value="musik2">Musik Tema 2</option>
+            </select>
+          </label>
+          <label>Mode Informasi
+            <select id="infoModeSelect">
+              <option value="brief">Brief</option>
+              <option value="detail">Detail</option>
+            </select>
+          </label>
+          <button id="backToStartBtn" type="button" class="ghost-btn" style="margin-top: 10px;">Kembali ke Halaman Utama</button>
+          <button id="resetProgressBtn" type="button" class="danger-btn">Reset Progress DinoDex</button>
+        </form>
+      </dialog>
+
+      <dialog id="dexModal" class="modal glass wide-modal">
+        <form method="dialog" class="modal-inner">
+          <div class="modal-head">
+            <h2>DinoDex Collection</h2>
+            <button class="close-btn">×</button>
+          </div>
+          <p class="modal-note">DinoDex terbuka otomatis saat kamu memilih dinosaurus di timeline.</p>
+          <div id="dexGrid" class="dex-grid"></div>
+        </form>
+      </dialog>
+
+      <dialog id="quizModal" class="modal glass wide-modal">
+        <form method="dialog" class="modal-inner">
+          <div class="modal-head">
+            <h2 id="quizTitle">Quiz Era</h2>
+            <button class="close-btn">×</button>
+          </div>
+          <div id="quizBody"></div>
+        </form>
+      </dialog>
+
+      <dialog id="helpModal" class="modal glass wide-modal">
+        <form method="dialog" class="modal-inner">
+          <div class="modal-head">
+            <h2>Cara Main</h2>
+            <button class="close-btn">×</button>
+          </div>
+          <ul class="help-list">
+            <li>Klik node era pada garis timeline untuk mengganti era.</li>
+            <li>Pilih kartu dinosaurus untuk memuat model GLB pada viewer 3D.</li>
+            <li>Gunakan mouse/touch untuk memutar dan zoom model 3D.</li>
+            <li>Tekan D untuk DinoDex, Q untuk Quiz, S untuk Settings, C untuk Compare Size.</li>
+            <li>Gunakan mode Low jika ingin demo di mobile agar rendering tetap ringan.</li>
+            <li>Untuk animated background, simpan video loop ke <code>public/videos/triassic-loop.mp4</code>, <code>jurassic-loop.mp4</code>, <code>cretaceous-loop.mp4</code>, dan <code>extinction-loop.mp4</code>.</li>
+          </ul>
+        </form>
+      </dialog>
+      <dialog id="devModal" class="modal glass wide-modal">
+        <form method="dialog" class="modal-inner">
+          <div class="modal-head">
+            <h2>Profil Pengembang</h2>
+            <button class="close-btn">×</button>
+          </div>
+          <div class="dev-info-layout" style="display: flex; flex-direction: column; gap: 16px; color: #fff;">
+            <div class="dev-card-details" style="display: grid; gap: 10px; border: 2px solid #d9c88d; border-radius: 6px; padding: 14px; background: #11131f; box-shadow: 4px 4px 0 #05060a;">
+              <div><strong>Nama:</strong> Arye Burhanudin</div>
+              <div><strong>NIM:</strong> 2341008</div>
+              <div><strong>Mata Kuliah:</strong> Pemrograman Grafis</div>
+              <div><strong>Luaran Penugasan:</strong> UAS</div>
+            </div>
+            <div class="dev-description" style="line-height: 1.6; color: #f0dfaa; border-left: 3px solid var(--accent, #f2d38b); padding-left: 12px; font-size: 0.9rem;">
+              <strong>Deskripsi Singkat Game:</strong><br>
+              Simulasi interaktif 3D berbasis WebGL (Three.js) untuk mempelajari garis waktu evolusi dinosaurus dari era Triassic hingga kepunahan massal. Dilengkapi dengan visualisasi model, kuis edukatif, DinoDex, dan perbandingan ukuran skala dinosaurus secara langsung.
+            </div>
+          </div>
+        </form>
+      </dialog>
+      
+      <!-- 2D Dino Adventure Page -->
+      <section id="adventureScreen" class="adventure-screen hidden">
+        <div class="adventure-stage" id="adventureStage">
+          <div class="adventure-bg" id="adventureBg"></div>
+          <img id="adventureDino" src="./assets/img/dino-sprite/Dino1.png" alt="Dino Sprite" class="adventure-dino" />
+          <img id="adventureRobot" src="./assets/img/robot-sprite/R-Silence.png" alt="Robot Enemy" class="adventure-robot hidden" />
+          
+          <!-- Health Bars -->
+          <div id="dinoHealthBar" class="health-bar-container hidden">
+            <div class="health-bar-fill" id="dinoHealthFill" style="width: 100%;"></div>
+            <span class="health-bar-text" id="dinoHealthText">Dino: 100/100</span>
+          </div>
+          <div id="robotHealthBar" class="health-bar-container hidden">
+            <div class="health-bar-fill" id="robotHealthFill" style="width: 100%;"></div>
+            <span class="health-bar-text" id="robotHealthText">Robot: 100/100</span>
+          </div>
+
+          <!-- Damage Effects -->
+          <img id="dinoDamage" src="" alt="Damage" class="damage-effect hidden" />
+          <img id="robotDamage" src="" alt="Damage" class="damage-effect hidden" />
+
+          <!-- Ending Screen Overlay -->
+          <div id="adventureEndingOverlay" class="adventure-ending-overlay hidden">
+            <div class="ending-card glass">
+              <h2 id="endingTitle">Victory!</h2>
+              <p id="endingSubtitle">Kamu berhasil mengalahkan Robot!</p>
+              <div class="ending-actions">
+                <button id="restartAdventureBtn" class="primary-btn">Main Lagi</button>
+                <button id="exitAdventureBtn" class="ghost-btn">Kembali ke Timeline</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Floating HUD Header -->
+          <div class="adventure-hud-header glass">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <img src="./assets/logo/logo-DET.png" alt="DET Logo" class="brand-logo" style="width: 44px; height: 44px; border: 2px solid #d9c88d; border-radius: 6px; padding: 2px; box-shadow: none;" />
+              <div class="adventure-title-group">
+                <p class="eyebrow" style="margin: 0 0 2px 0;">Interactive 2D Sprite Simulation</p>
+                <h1 style="margin: 0;">Dino Adventure 2D</h1>
+              </div>
+            </div>
+            <button id="closeAdventureBtn" class="primary-btn small">Kembali ke Timeline</button>
+          </div>
+          
+          <!-- Desktop Keyboard Control Hint -->
+          <div class="desktop-controls-hint">
+            Tahan <strong>[D] / [→]</strong> Lari, <strong>[W] / [↑]</strong> Lompat, Tahan <strong>[Spasi] / [F]</strong> Serang
+          </div>
+          
+          <!-- Floating Mobile Control Buttons -->
+          <div class="mobile-controls-overlay">
+            <button id="mobileMajuBtn" class="mobile-control-btn maju-btn">Maju (Run)</button>
+            <button id="mobileLompatBtn" class="mobile-control-btn lompat-btn">Lompat (Jump)</button>
+            <button id="mobileSerangBtn" class="mobile-control-btn serang-btn">Serang (Attack)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js?v=22"></script>
+  </body>
+</html>
