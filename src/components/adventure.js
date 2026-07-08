@@ -553,14 +553,14 @@ function updateAdventureLoop(timestamp) {
     if (dinoX < targetDinoX) {
       dinoX += 1.2;
     }
-    const robotBaseX = stageWidth * 0.7;
-    if (robotX > robotBaseX) {
+    const robotBaseXval = stageWidth * 0.7;
+    if (robotX > robotBaseXval) {
       robotX -= 1.6;
     }
-    adventureSpeed = 2.4;
-    if (dinoX >= targetDinoX && robotX <= robotBaseX) {
+    adventureSpeed = 0; // No BG scroll during intro — characters move, not the world
+    if (dinoX >= targetDinoX && robotX <= robotBaseXval) {
       dinoX = targetDinoX;
-      robotX = robotBaseX;
+      robotX = robotBaseXval;
       setAdventureState('idle');
       introState = 'fight';
       
