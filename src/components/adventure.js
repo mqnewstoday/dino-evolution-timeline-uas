@@ -72,25 +72,28 @@ const VIRTUAL_H = 450;
 
 /** Scale the adventure stage to fill the available viewport space. */
 function scaleStage() {
-  if (!dom.adventureStage || !dom.adventureScreen) return;
+  if (!dom.adventureStage) return;
 
   const wrapper = document.getElementById('adventureControlsWrapper');
   const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-  // Available height: full vh minus controls bar on mobile
-  const ctrlH = (isMobile && wrapper) ? wrapper.offsetHeight : 0;
+  // On mobile, controls bar sits at bottom — subtract its height from available space
+  const ctrlH = (isMobile && wrapper) ? (wrapper.offsetHeight || 80) : 0;
   const availW = window.innerWidth;
   const availH = window.innerHeight - ctrlH;
 
-  const scaleX = availW / VIRTUAL_W;
-  const scaleY = availH / VIRTUAL_H;
-  const scale  = Math.min(scaleX, scaleY);
+  const scale = Math.min(availW / VIRTUAL_W, availH / VIRTUAL_H);
 
-  // Centre the stage in its available area
-  const offsetX = (availW - VIRTUAL_W * scale) / 2;
-  dom.adventureStage.style.transform = `translate(${offsetX}px, 0) scale(${scale})`;
+  // Center the scaled stage within the available area
+  const scaledW = VIRTUAL_W * scale;
+  const scaledH = VIRTUAL_H * scale;
+  const offsetX = (availW - scaledW) / 2;
+  const offsetY = (availH - scaledH) / 2;
 
-  // Update cachedStageWidth to virtual width so JS logic stays consistent
+  dom.adventureStage.style.left = `${offsetX}px`;
+  dom.adventureStage.style.top  = `${offsetY}px`;
+  dom.adventureStage.style.transform = `scale(${scale})`;
+
   cachedStageWidth = VIRTUAL_W;
 }
 

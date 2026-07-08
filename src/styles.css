@@ -700,10 +700,6 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   background: #05060a;
   z-index: 2000;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
 }
 
 .adventure-screen.hidden {
@@ -711,25 +707,24 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 }
 
 /* ─── Adventure Stage: FIXED virtual resolution 800×450 ───
-   JavaScript scales this element to fill the available screen.
-   Everything inside (characters, HP bars, BG, popups) scales
-   proportionally — no CSS media queries needed for game content. */
+   JavaScript positions and scales this element absolutely.
+   Everything inside scales proportionally with it. */
 .adventure-stage {
-  position: relative;
+  position: absolute;
   width: 800px;
   height: 450px;
-  flex-shrink: 0;
   background: #0b0c13;
   overflow: hidden;
-  /* transform-origin set to top-left so JS scale is predictable */
   transform-origin: top left;
 }
 
-/* ─── Mobile controls: OUTSIDE the scaled stage ─── */
+/* ─── Mobile controls: anchored to bottom, outside scaled stage ─── */
 .adventure-controls-wrapper {
-  width: 100vw;
-  flex-shrink: 0;
-  display: flex;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: none;
   justify-content: center;
   align-items: center;
   background: rgba(16, 19, 31, 0.95);
@@ -737,11 +732,7 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   padding: 14px 16px;
   gap: 14px;
   box-sizing: border-box;
-}
-
-/* Hidden by default (desktop) */
-.adventure-controls-wrapper {
-  display: none;
+  z-index: 3000;
 }
 
 .adventure-bg {
