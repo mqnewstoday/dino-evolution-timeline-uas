@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { initPreloader, preloadAdventureAssets } from './utils/preloader.js';
-import { initAudio, toggleNarrator, playBgMusic, stopBgMusic, updateMusicVolume, playSfx } from './components/audio.js';
+import { initAudio, toggleNarrator, playBgMusic, stopBgMusic, updateMusicVolume, playSfx, stopNarrator } from './components/audio.js';
 import { initUiModals, openSettings, openDex, openHelp, openDev, openQuiz, renderDex } from './components/uiModals.js';
 import { initThreeViewer, setupThree, loadDinoModel, tickThreeViewer, applyThreeGraphicsSettings, setHumanVisible, updateHumanPosition, resizeThreeRenderer } from './components/threeViewer.js';
 import { initAdventure, openAdventure, closeAdventure, handleAdventureKeyDown, handleAdventureKeyUp } from './components/adventure.js';
@@ -435,12 +435,7 @@ function selectEra(eraId, selectFirst = true) {
   }
 
   // Stop currently playing narrator audio when switching eras
-  if (narratorAudio) {
-    narratorAudio.pause();
-    narratorAudio = null;
-    const btn = document.querySelector('#narratorPlayBtn');
-    if (btn) btn.innerHTML = '🔊 Putar Suara';
-  }
+  stopNarrator();
 
   state.era = eraId;
   document.body.dataset.era = eraId;
@@ -801,12 +796,7 @@ function setupEvents() {
     dom.settingsModal.close();
     dom.startScreen.classList.remove('hidden');
     // Stop narrator audio
-    if (narratorAudio) {
-      narratorAudio.pause();
-      narratorAudio = null;
-      const btn = document.querySelector('#narratorPlayBtn');
-      if (btn) btn.innerHTML = '🔊 Putar Suara';
-    }
+    stopNarrator();
     // Stop background music
     stopBgMusic();
   });
@@ -856,6 +846,7 @@ function boot() {
   updateDexCount();
   preloadAdventureAssets(true);
   requestAnimationFrame(layoutTimelineNodes);
+  animate();
   showToast('Simulasi aktif: timeline interaktif + 3D viewer.');
 }
 

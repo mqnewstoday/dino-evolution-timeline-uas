@@ -117,6 +117,8 @@ function updateAdventureFrame() {
   
   if (dinoIsDying) {
     frameFile = `dino-lose${dinoLoseFrame + 1}.webp`;
+  } else if (dinoDamageTimer > 0) {
+    frameFile = 'dino-lose1.webp'; // Hit reaction frame!
   } else if (isJumping) {
     const peakHeight = (jumpInitialVelocity * jumpInitialVelocity) / (2 * gravity);
     const ratio = Math.min(1, Math.max(0, dinoY / peakHeight));
@@ -157,7 +159,20 @@ function updateRobotFrame(timestamp) {
   if (!dom.adventureRobot) return;
   let spriteName = 'R-Silence.webp';
   
-  if (robotState === 'silence') {
+  if (robotState === 'lose') {
+    const elapsed = timestamp - robotLastFrameTime;
+    if (elapsed > 150) {
+      robotFrameIndex++;
+      robotLastFrameTime = timestamp;
+      if (robotFrameIndex >= 6) {
+        robotFrameIndex = 5;
+        triggerVictory();
+      }
+    }
+    spriteName = `R-Lose${Math.min(5, robotFrameIndex) + 1}.webp`;
+  } else if (robotDamageTimer > 0 && !robotIsDying) {
+    spriteName = 'R-Attack5.webp'; // Hit reaction frame!
+  } else if (robotState === 'silence') {
     spriteName = 'R-Silence.webp';
   } else if (robotState === 'attack') {
     const elapsed = timestamp - robotLastFrameTime;
@@ -175,17 +190,6 @@ function updateRobotFrame(timestamp) {
       }
     }
     spriteName = `R-Attack${robotFrameIndex + 1}.webp`;
-  } else if (robotState === 'lose') {
-    const elapsed = timestamp - robotLastFrameTime;
-    if (elapsed > 150) {
-      robotFrameIndex++;
-      robotLastFrameTime = timestamp;
-      if (robotFrameIndex >= 6) {
-        robotFrameIndex = 5;
-        triggerVictory();
-      }
-    }
-    spriteName = `R-Lose${Math.min(5, robotFrameIndex) + 1}.webp`;
   }
   
   dom.adventureRobot.src = `${BASE_URL}assets/img/robot-sprite/${spriteName}`;
@@ -373,12 +377,13 @@ export async function openAdventure() {
   robotFrameIndex = 0;
   robotLastFrameTime = 0;
   robotFloatOffset = 0;
-  robotX = 0;
-  robotY = robotBaseY;
-  robotTargetX = 0;
+  
+  const stageWidth = dom.adventureStage ? dom.adventureStage.clientWidth : 800;
+  robotX = stageWidth + 100;
+  robotBaseX = stageWidth * 0.7;
+  robotTargetX = robotBaseX;
   robotTargetY = robotBaseY;
-  robotDodgeTimer = 0;
-  robotNextAttackTime = 0;
+  robotY = robotBaseY;
 
   adventureBgPos = 0;
   adventureSpeed = 0;
@@ -395,12 +400,13 @@ export async function openAdventure() {
     dom.adventureDino.classList.remove('taking-damage');
   }
   if (dom.adventureRobot) {
+    dom.adventureRobot.style.left = `${robotX}px`;
     dom.adventureRobot.classList.remove('taking-damage');
+    dom.adventureRobot.classList.remove('hidden'); // Show immediately!
   }
 
   updateHealthUI();
   
-  dom.adventureRobot?.classList.add('hidden');
   dom.dinoHealthBar?.classList.add('hidden');
   dom.robotHealthBar?.classList.add('hidden');
   dom.dinoDamage?.classList.add('hidden');
@@ -496,9 +502,11 @@ function updateAdventureLoop(timestamp) {
 
   if (dinoDamageTimer > 0) {
     dinoDamageTimer -= 16;
+    updateAdventureFrame();
     if (dinoDamageTimer <= 0) {
       dom.dinoDamage?.classList.add('hidden');
       dom.adventureDino?.classList.remove('taking-damage');
+      updateAdventureFrame();
     } else {
       const frame = 4 - Math.floor(dinoDamageTimer / 60);
       if (dom.dinoDamage) {
@@ -510,9 +518,11 @@ function updateAdventureLoop(timestamp) {
   }
   if (robotDamageTimer > 0) {
     robotDamageTimer -= 16;
+    updateRobotFrame(timestamp);
     if (robotDamageTimer <= 0) {
       dom.robotDamage?.classList.add('hidden');
       dom.adventureRobot?.classList.remove('taking-damage');
+      updateRobotFrame(timestamp);
     } else {
       const frame = 4 - Math.floor(robotDamageTimer / 60);
       if (dom.robotDamage) {
@@ -540,25 +550,18 @@ function updateAdventureLoop(timestamp) {
 
   if (introState === 'dino-walk') {
     const targetDinoX = stageWidth * 0.15;
-    dinoX += 1.2;
-    adventureSpeed = 2.4;
-    if (dinoX >= targetDinoX) {
-      dinoX = targetDinoX;
-      setAdventureState('idle');
-      introState = 'robot-enter';
-      
-      robotX = stageWidth + 100;
-      robotBaseX = stageWidth * 0.7;
-      robotTargetX = robotBaseX;
-      robotTargetY = robotBaseY;
-      robotY = robotBaseY;
-      dom.adventureRobot?.classList.remove('hidden');
+    if (dinoX < targetDinoX) {
+      dinoX += 1.2;
     }
-  } else if (introState === 'robot-enter') {
-    adventureSpeed = 0;
-    robotX -= 1.5;
-    if (robotX <= robotBaseX) {
+    const robotBaseX = stageWidth * 0.7;
+    if (robotX > robotBaseX) {
+      robotX -= 1.6;
+    }
+    adventureSpeed = 2.4;
+    if (dinoX >= targetDinoX && robotX <= robotBaseX) {
+      dinoX = targetDinoX;
       robotX = robotBaseX;
+      setAdventureState('idle');
       introState = 'fight';
       
       dom.dinoHealthBar?.classList.remove('hidden');
@@ -614,10 +617,18 @@ function updateAdventureLoop(timestamp) {
   }
 
   const elapsed = timestamp - adventureLastFrameTime;
-  if (elapsed > 110 && introState === 'fight' && !dinoIsDying) {
-    adventureFrameIndex = 1 - adventureFrameIndex;
-    adventureLastFrameTime = timestamp;
-    updateAdventureFrame();
+  if (!dinoIsDying) {
+    if (isJumping) {
+      updateAdventureFrame();
+    } else if (state.adventureState !== 'idle') {
+      if (elapsed > 110) {
+        adventureFrameIndex = 1 - adventureFrameIndex;
+        adventureLastFrameTime = timestamp;
+        updateAdventureFrame();
+      }
+    } else {
+      updateAdventureFrame();
+    }
   }
 
   for (let i = 0; i < projectiles.length; i++) {
@@ -735,8 +746,39 @@ function updateAdventureLoop(timestamp) {
     scaleX = 1 - 0.015 * Math.sin(breatheTime);
   }
 
+  let angle = 0;
+  if (isJumping) {
+    angle = -verticalVelocity * 0.02;
+  } else if (state.adventureState === 'run') {
+    angle = 0.04;
+  } else if (state.adventureState === 'attack') {
+    angle = 0.06;
+  }
+  
+  // Running step bobbing
+  let stepBob = 0;
+  if (!isJumping && !dinoIsDying) {
+    if (state.adventureState === 'run') {
+      stepBob = Math.abs(Math.sin(timestamp * 0.015)) * 4;
+    } else if (state.adventureState === 'attack') {
+      stepBob = Math.abs(Math.sin(timestamp * 0.025)) * 2;
+    }
+  }
+  
+  const visualY = dinoY + stepBob;
+
   if (dom.adventureDino) {
-    dom.adventureDino.style.transform = `translate3d(0, ${-dinoY}px, 0) scale(${scaleX}, ${scaleY})`;
+    dom.adventureDino.style.transform = `translate3d(0, ${-visualY}px, 0) rotate(${angle}rad) scale(${scaleX}, ${scaleY})`;
+  }
+
+  // Update HP bars positions right above character heads
+  if (dom.dinoHealthBar && !dom.dinoHealthBar.classList.contains('hidden')) {
+    dom.dinoHealthBar.style.left = `${dinoX}px`;
+    dom.dinoHealthBar.style.transform = `translate3d(0, ${-(dinoY + 105)}px, 0)`;
+  }
+  if (dom.robotHealthBar && !dom.robotHealthBar.classList.contains('hidden')) {
+    dom.robotHealthBar.style.left = `${robotX}px`;
+    dom.robotHealthBar.style.transform = `translate3d(0, ${-(hoverY + 80)}px, 0)`;
   }
 
   adventureAnimFrameId = requestAnimationFrame(updateAdventureLoop);
@@ -822,12 +864,12 @@ export function handleAdventureKeyDown(event) {
 
 export function handleAdventureKeyUp(event) {
   if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
-    if (state.adventureState === 'run') {
+    if (introState === 'fight' && state.adventureState === 'run') {
       setAdventureState('idle');
     }
   }
   if (event.key === ' ' || event.key.toLowerCase() === 'f') {
-    if (state.adventureState === 'attack') {
+    if (introState === 'fight' && state.adventureState === 'attack') {
       setAdventureState('idle');
     }
   }

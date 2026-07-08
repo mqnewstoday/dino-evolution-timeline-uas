@@ -103,6 +103,16 @@ export function playSfx(name) {
   return audio;
 }
 
+export function stopNarrator() {
+  if (narratorAudio) {
+    narratorAudio.pause();
+    narratorAudio = null;
+    const btn = document.querySelector('#narratorPlayBtn');
+    if (btn) btn.innerHTML = '🔊 Putar Suara';
+  }
+}
+
+
 // Getters and setters for variables that main.js might need to read/modify
 export function getNarratorAudio() { return narratorAudio; }
 export function setNarratorAudio(val) { narratorAudio = val; }
