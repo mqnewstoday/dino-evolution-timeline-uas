@@ -64,6 +64,7 @@ let adventureFrameIndex = 0;
 let adventureLastFrameTime = 0;
 let lastDinoAttackTime = 0;
 let adventureAnimFrameId = null;
+let bgImageRatio = 4.0; // Dynamic aspect ratio of background image
 
 export function initAdventure(baseUrl, domElements, gameState, erasOrder, gameEras, selectEra, persist, updateLockedEraStyles, showToast) {
   BASE_URL = baseUrl;
@@ -75,6 +76,15 @@ export function initAdventure(baseUrl, domElements, gameState, erasOrder, gameEr
   persistFn = persist;
   updateLockedEraStylesFn = updateLockedEraStyles;
   showToastFn = showToast;
+  
+  // Load background image to find its natural aspect ratio dynamically
+  const bgImg = new Image();
+  bgImg.src = `${baseUrl}assets/img/latar-belakang/latarbelakang.webp`;
+  bgImg.onload = () => {
+    if (bgImg.naturalHeight > 0) {
+      bgImageRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+    }
+  };
   
   // Setup adventure stage specific event listeners
   setupAdventureEvents();
@@ -576,9 +586,6 @@ function updateAdventureLoop(timestamp) {
       robotX = robotBaseXval;
       setAdventureState('idle');
       introState = 'fight';
-      // Reset BG position cleanly so mobile doesn't bounce on first wrap
-      adventureBgPos = 0;
-      adventureCurrentSpeed = 0;
       
       dom.dinoHealthBar?.classList.remove('hidden');
       dom.robotHealthBar?.classList.remove('hidden');
@@ -603,9 +610,14 @@ function updateAdventureLoop(timestamp) {
     if (Math.abs(adventureCurrentSpeed) < 0.1) adventureCurrentSpeed = 0;
   }
   adventureBgPos -= adventureCurrentSpeed;
-  // Seamless infinite scroll: keep bgPos in range [-stageWidth, 0]
-  if (adventureBgPos < -stageWidth) {
-    adventureBgPos += stageWidth;
+  // Dynamic background tile width based on stage rendered height and image aspect ratio
+  // Since background height in CSS is 150%, the tile height is stageHeight * 1.5.
+  const stageHeight = dom.adventureStage ? dom.adventureStage.clientHeight : 400;
+  const tileWidth = stageHeight * 1.5 * bgImageRatio;
+
+  // Seamless infinite scroll: keep bgPos in range [-tileWidth, 0]
+  if (adventureBgPos < -tileWidth) {
+    adventureBgPos += tileWidth;
   } else if (adventureBgPos > 0) {
     adventureBgPos = 0;
   }

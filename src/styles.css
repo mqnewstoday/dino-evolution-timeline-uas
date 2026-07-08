@@ -698,12 +698,16 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: #000;
+  background: #05060a;
   z-index: 2000;
   box-sizing: border-box;
   opacity: 1;
   transition: opacity 0.3s ease;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .adventure-screen.hidden {
@@ -715,6 +719,8 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   position: relative;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   background: #0b0c13;
   overflow: hidden;
 }
@@ -723,10 +729,10 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   position: absolute;
   top: 0;
   left: 0;
-  width: 200%;
-  height: 100%;
+  width: 99999px;
+  height: 150%;
   background-image: url('/assets/img/latar-belakang/latarbelakang.webp');
-  background-size: 50% 150%;
+  background-size: auto 100%;
   background-repeat: repeat-x;
   background-position: 0 80%;
   will-change: transform;
@@ -854,20 +860,6 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   .desktop-controls-hint {
     display: none;
   }
-  .mobile-controls-overlay {
-    display: flex;
-    padding: 0 10px;
-    justify-content: space-between;
-    gap: 6px;
-    bottom: 14px;
-  }
-  .mobile-control-btn {
-    padding: 10px 12px;
-    font-size: 0.8rem;
-    flex: 1;
-    text-align: center;
-    white-space: nowrap;
-  }
   .adventure-hud-header {
     top: 10px;
     left: 10px;
@@ -898,22 +890,126 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
     left: 10%;
   }
   .adventure-bg {
-    background-size: auto 130%;
     background-position: 0 78%;
+  }
+}
+
+/* Mobile Portrait Mode */
+@media (max-width: 768px) and (orientation: portrait) {
+  .adventure-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    max-height: 48vh !important;
+  }
+
+  .mobile-controls-overlay {
+    display: flex;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    padding: 18px 12px;
+    box-sizing: border-box;
+    background: rgba(16, 19, 31, 0.95);
+    border-top: 1px solid rgba(242, 211, 139, 0.2);
+    justify-content: space-around;
+    gap: 15px;
+    pointer-events: auto;
+  }
+
+  .mobile-control-btn {
+    flex: 1;
+    padding: 16px 12px;
+    font-size: 0.85rem;
+    border-radius: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* Mobile Landscape Mode */
+@media (max-width: 768px) and (orientation: landscape) {
+  .adventure-stage {
+    width: 100%;
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  .mobile-controls-overlay {
+    display: flex;
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    padding: 0 40px;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 200;
+    pointer-events: none;
+    gap: 15px;
+  }
+
+  .mobile-control-btn {
+    pointer-events: auto;
+    padding: 14px 24px;
+    font-size: 0.85rem;
+    border-radius: 30px;
+    text-align: center;
+    white-space: nowrap;
   }
 }
 
 /* Very small phones — shrink battle controls to avoid cropping */
 @media (max-width: 430px) {
+  .adventure-hud-header {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 6px 10px;
+  }
+  .adventure-title-group h1 {
+    font-size: 0.95rem;
+  }
+  .adventure-logo {
+    width: 26px;
+    height: 26px;
+  }
+  .adventure-hud-header .primary-btn {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+  .adventure-dino {
+    height: 58px;
+  }
+  .adventure-robot {
+    height: 48px;
+  }
+}
+
+@media (max-width: 430px) and (orientation: portrait) {
   .mobile-controls-overlay {
-    padding: 0 8px;
-    gap: 5px;
+    padding: 12px 8px;
+    gap: 8px;
+  }
+  .mobile-control-btn {
+    padding: 12px 8px;
+    font-size: 0.75rem;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 430px) and (orientation: landscape) {
+  .mobile-controls-overlay {
+    padding: 0 15px;
+    gap: 8px;
     bottom: 10px;
   }
   .mobile-control-btn {
-    padding: 9px 10px;
-    font-size: 0.72rem;
-    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    border-radius: 20px;
   }
   .adventure-hud-header {
     top: 6px;
