@@ -760,39 +760,39 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 }
 
 .adventure-logo {
-  width: 44px;
-  height: 44px;
-  border: 2px solid #d9c88d;
-  border-radius: 6px;
-  padding: 2px;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid #d9c88d;
+  border-radius: 4px;
+  padding: 1px;
   box-shadow: none;
 }
 
-/* Floating HUD Header styling */
+/* Floating HUD Header styling (flatter/gepeng design) */
 .adventure-hud-header {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
+  top: 10px;
+  left: 15px;
+  right: 15px;
   z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
-  border-radius: 8px;
+  padding: 8px 18px;
+  border-radius: 6px;
   border: 1px solid rgba(242, 211, 139, 0.2);
-  background: rgba(16, 19, 31, 0.6);
+  background: rgba(16, 19, 31, 0.7);
   backdrop-filter: blur(8px);
-  box-shadow: 4px 4px 0 #05060a;
+  box-shadow: 3px 3px 0 #05060a;
 }
 
 .adventure-title-group h1 {
-  font-size: 1.8rem;
-  margin: 4px 0 0 0;
+  font-size: 1.25rem;
+  margin: 1px 0 0 0;
   color: #fff;
   font-family: inherit;
   font-weight: bold;
-  text-shadow: 2px 2px 0 #05060a;
+  text-shadow: 1.5px 1.5px 0 #05060a;
   background: linear-gradient(135deg, #ff8b35, #f6d15b);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -958,12 +958,13 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 
 .damage-effect {
   position: absolute;
-  bottom: 12%; /* Set baseline ground level */
-  height: 120px; /* Bigger explosion effect (was 80px) */
+  bottom: 13%;
+  height: 80px;
   width: auto;
   object-fit: contain;
   z-index: 130;
   pointer-events: none;
+  transform: translate(-50%, 0);
 }
 
 .adventure-ending-overlay {
@@ -1215,3 +1216,6 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+
+

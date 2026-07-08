@@ -251,11 +251,21 @@ function updateHealthUI() {
 function showDamageFlash(target) {
   if (target === 'dino') {
     dinoDamageTimer = 240;
-    dom.dinoDamage?.classList.remove('hidden');
+    if (dom.dinoDamage) {
+      dom.dinoDamage.style.left = `${dinoX + 38}px`;
+      dom.dinoDamage.style.bottom = `calc(13% + ${dinoY + 15}px)`;
+      dom.dinoDamage.classList.remove('hidden');
+    }
     dom.adventureDino?.classList.add('taking-damage');
   } else {
     robotDamageTimer = 240;
-    dom.robotDamage?.classList.remove('hidden');
+    if (dom.robotDamage) {
+      dom.robotDamage.style.left = `${robotX + 29}px`;
+      const currentFloat = robotFloatOffset;
+      const hoverY = robotY + (!robotIsDying ? Math.sin(currentFloat) * 5 : 0);
+      dom.robotDamage.style.bottom = `calc(13% + ${hoverY + 15}px)`;
+      dom.robotDamage.classList.remove('hidden');
+    }
     dom.adventureRobot?.classList.add('taking-damage');
   }
 }
@@ -311,8 +321,8 @@ function spawnDinoProjectile() {
   projectiles.push({
     el: el,
     type: 'red-fire',
-    x: dinoX + 70,
-    y: dinoY + 32,
+    x: dinoX + 38,
+    y: dinoY + 38,
     vx: 9,
     frameIndex: 0,
     lastFrameTime: performance.now(),
@@ -329,11 +339,13 @@ function spawnRobotProjectile() {
   el.src = `${BASE_URL}assets/img/robot-sprite/blue-power1.webp`;
   dom.adventureStage.appendChild(el);
   
+  const currentFloat = robotFloatOffset;
+  const hoverY = robotY + (!robotIsDying ? Math.sin(currentFloat) * 5 : 0);
   projectiles.push({
     el: el,
     type: 'blue-power',
-    x: robotX - 10,
-    y: robotY + 30,
+    x: robotX + 29,
+    y: hoverY + 29,
     vx: -9,
     frameIndex: 0,
     lastFrameTime: performance.now(),
@@ -703,8 +715,8 @@ function updateAdventureLoop(timestamp) {
     
     if (p.type === 'red-fire') {
       if (p.state === 'prep') {
-        p.x = dinoX + 70;
-        p.y = dinoY + 32;
+        p.x = dinoX + 38;
+        p.y = dinoY + 38;
         if (elapsed > 180) {
           p.state = 'travel';
           p.vx = 9;
@@ -716,10 +728,10 @@ function updateAdventureLoop(timestamp) {
           p.lastFrameTime = timestamp;
         }
         
-        const robotCenter = robotX + 35;
-        if (p.x >= robotCenter - 15 && p.x <= robotCenter + 15) {
-          const robotCenterY = hoverY + 35;
-          if (p.y >= robotCenterY - 45 && p.y <= robotCenterY + 45) {
+        const robotCenter = robotX + 29;
+        if (p.x >= robotCenter - 25 && p.x <= robotCenter + 25) {
+          const robotCenterY = hoverY + 29;
+          if (p.y >= robotCenterY - 30 && p.y <= robotCenterY + 30) {
             p.state = 'hit';
             p.frameIndex = 4;
             p.lastFrameTime = timestamp;
@@ -758,8 +770,8 @@ function updateAdventureLoop(timestamp) {
           p.lastFrameTime = timestamp;
         }
         
-        const dinoCenter = dinoX + 45;
-        if (p.x <= dinoCenter + 30 && p.x >= dinoCenter - 10) {
+        const dinoCenter = dinoX + 38;
+        if (p.x <= dinoCenter + 25 && p.x >= dinoCenter - 25) {
           if (dinoY > 40) {
             p.state = 'miss';
             p.frameIndex = 2;
