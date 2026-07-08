@@ -587,8 +587,11 @@ function updateAdventureLoop(timestamp) {
     if (Math.abs(adventureCurrentSpeed) < 0.1) adventureCurrentSpeed = 0;
   }
   adventureBgPos -= adventureCurrentSpeed;
-  if (Math.abs(adventureBgPos) >= stageWidth) {
-    adventureBgPos = adventureBgPos % stageWidth;
+  // Seamless infinite scroll: keep bgPos in range [-stageWidth, 0]
+  if (adventureBgPos < -stageWidth) {
+    adventureBgPos += stageWidth;
+  } else if (adventureBgPos > 0) {
+    adventureBgPos = 0;
   }
   if (dom.adventureBg) {
     dom.adventureBg.style.transform = `translate3d(${adventureBgPos}px, 0, 0)`;
@@ -797,13 +800,21 @@ function setupAdventureEvents() {
   // Mobile Controls pointer down/up for Maju (Run)
   dom.mobileMajuBtn?.addEventListener('pointerdown', e => {
     e.preventDefault();
-    setAdventureState('run');
+    if (introState === 'fight' && !dinoIsDying && !robotIsDying) {
+      setAdventureState('run');
+    }
   });
   dom.mobileMajuBtn?.addEventListener('pointerup', e => {
     e.preventDefault();
-    setAdventureState('idle');
+    if (introState === 'fight' && state.adventureState === 'run') {
+      setAdventureState('idle');
+    }
   });
-  dom.mobileMajuBtn?.addEventListener('pointerleave', () => setAdventureState('idle'));
+  dom.mobileMajuBtn?.addEventListener('pointerleave', () => {
+    if (introState === 'fight' && state.adventureState === 'run') {
+      setAdventureState('idle');
+    }
+  });
 
   // Mobile Controls pointer down for Lompat (Jump)
   dom.mobileLompatBtn?.addEventListener('pointerdown', e => {
