@@ -41,6 +41,8 @@ let robotDodgeTimer = 0;
 let robotAttackCooldown = 3000; // auto attack every 3s
 let robotNextAttackTime = 0;
 
+let cachedStageWidth = 800; // set once in openAdventure, safe from clientWidth=0 on mobile
+
 let projectiles = []; // array of active projectile objects
 
 let dinoDamageTimer = 0;
@@ -377,8 +379,11 @@ export async function openAdventure() {
   robotFrameIndex = 0;
   robotLastFrameTime = 0;
   robotFloatOffset = 0;
-  
-  const stageWidth = dom.adventureStage ? dom.adventureStage.clientWidth : 800;
+
+  // Will be set properly after screen is visible (see below)
+  cachedStageWidth = 800;
+
+  const stageWidth = cachedStageWidth;
   robotX = stageWidth + 100;
   robotBaseX = stageWidth * 0.7;
   robotTargetX = robotBaseX;
@@ -427,6 +432,14 @@ export async function openAdventure() {
   setTimeout(() => {
     if (dom.adventureLoader) {
       dom.adventureLoader.style.display = 'none';
+    }
+    // Re-read stageWidth now that the screen is fully visible and layout is stable
+    if (dom.adventureStage && dom.adventureStage.clientWidth > 0) {
+      cachedStageWidth = dom.adventureStage.clientWidth;
+      // Recalculate robot entry position with correct width
+      robotX = cachedStageWidth + 100;
+      robotBaseX = cachedStageWidth * 0.7;
+      robotTargetX = robotBaseX;
     }
   }, 400);
 
@@ -546,7 +559,7 @@ function updateAdventureLoop(timestamp) {
     }
   }
 
-  const stageWidth = dom.adventureStage ? dom.adventureStage.clientWidth : 800;
+  const stageWidth = cachedStageWidth > 0 ? cachedStageWidth : 800;
 
   if (introState === 'dino-walk') {
     const targetDinoX = stageWidth * 0.15;
