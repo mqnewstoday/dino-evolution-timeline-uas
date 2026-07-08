@@ -66,6 +66,34 @@ let lastDinoAttackTime = 0;
 let adventureAnimFrameId = null;
 let bgImageRatio = 4.0; // Dynamic aspect ratio of background image
 
+// ── Virtual resolution constants ──────────────────────────────────────────
+const VIRTUAL_W = 800;
+const VIRTUAL_H = 450;
+
+/** Scale the adventure stage to fill the available viewport space. */
+function scaleStage() {
+  if (!dom.adventureStage || !dom.adventureScreen) return;
+
+  const wrapper = document.getElementById('adventureControlsWrapper');
+  const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+  // Available height: full vh minus controls bar on mobile
+  const ctrlH = (isMobile && wrapper) ? wrapper.offsetHeight : 0;
+  const availW = window.innerWidth;
+  const availH = window.innerHeight - ctrlH;
+
+  const scaleX = availW / VIRTUAL_W;
+  const scaleY = availH / VIRTUAL_H;
+  const scale  = Math.min(scaleX, scaleY);
+
+  // Centre the stage in its available area
+  const offsetX = (availW - VIRTUAL_W * scale) / 2;
+  dom.adventureStage.style.transform = `translate(${offsetX}px, 0) scale(${scale})`;
+
+  // Update cachedStageWidth to virtual width so JS logic stays consistent
+  cachedStageWidth = VIRTUAL_W;
+}
+
 export function initAdventure(baseUrl, domElements, gameState, erasOrder, gameEras, selectEra, persist, updateLockedEraStyles, showToast) {
   BASE_URL = baseUrl;
   dom = domElements;
@@ -85,6 +113,9 @@ export function initAdventure(baseUrl, domElements, gameState, erasOrder, gameEr
       bgImageRatio = bgImg.naturalWidth / bgImg.naturalHeight;
     }
   };
+
+  // Rescale on every window resize
+  window.addEventListener('resize', scaleStage);
   
   // Setup adventure stage specific event listeners
   setupAdventureEvents();
@@ -119,22 +150,8 @@ function triggerJump() {
   playSfx('jump');
 }
 
-function getTerrainHeight(absoluteX) {
-  const stageHeight = dom.adventureStage ? dom.adventureStage.clientHeight : 400;
-  const tileWidth = stageHeight * bgImageRatio;
-  const u = ((absoluteX % tileWidth) + tileWidth) % tileWidth;
-  const t = u / tileWidth;
-  
-  let heightFactor = 0;
-  // The stone bridge is located at t in [0.22, 0.48]
-  if (t >= 0.22 && t <= 0.48) {
-    const mid = 0.35;
-    const dist = Math.abs(t - mid) / 0.13;
-    // Arch height goes up, max height is 8% of stageHeight
-    heightFactor = Math.max(0, 1 - dist * dist) * (stageHeight * 0.085);
-  }
-  return heightFactor;
-}
+// Terrain is flat — characters sit on ground via CSS bottom %
+function getTerrainHeight() { return 0; }
 
 function updateAdventureFrame() {
   if (!dom.adventureDino) return;
@@ -456,15 +473,17 @@ export async function openAdventure() {
     if (dom.adventureLoader) {
       dom.adventureLoader.style.display = 'none';
     }
-    // Re-read stageWidth now that the screen is fully visible and layout is stable
-    if (dom.adventureStage && dom.adventureStage.clientWidth > 0) {
-      cachedStageWidth = dom.adventureStage.clientWidth;
-      // Recalculate robot entry position with correct width
-      robotX = cachedStageWidth + 100;
-      robotBaseX = cachedStageWidth * 0.7;
-      robotTargetX = robotBaseX;
-    }
+    // Scale stage to fill the screen correctly
+    scaleStage();
+    // cachedStageWidth is always VIRTUAL_W after scale
+    cachedStageWidth = VIRTUAL_W;
+    robotX = cachedStageWidth + 100;
+    robotBaseX = cachedStageWidth * 0.7;
+    robotTargetX = robotBaseX;
   }, 400);
+
+  // Initial scale before assets finish loading
+  scaleStage();
 
   adventureAnimFrameId = requestAnimationFrame(updateAdventureLoop);
 }
@@ -523,9 +542,7 @@ function updateAdventureLoop(timestamp) {
   }
 
   robotFloatOffset += 0.05;
-  const absoluteRobotX = robotX - adventureBgPos;
-  const robotTerrain = getTerrainHeight(absoluteRobotX);
-  const hoverY = robotTerrain + robotY + (!robotIsDying ? Math.sin(robotFloatOffset) * 5 : 0);
+  const hoverY = robotY + (!robotIsDying ? Math.sin(robotFloatOffset) * 5 : 0);
 
   if (isJumping) {
     verticalVelocity -= gravity;
@@ -627,7 +644,7 @@ function updateAdventureLoop(timestamp) {
   adventureBgPos -= adventureCurrentSpeed;
   // Dynamic background tile width based on stage rendered height and image aspect ratio
   // Since background height in CSS is 100%, the tile height is stageHeight.
-  const stageHeight = dom.adventureStage ? dom.adventureStage.clientHeight : 400;
+  const stageHeight = VIRTUAL_H;
   const tileWidth = stageHeight * bgImageRatio;
 
   // Seamless infinite scroll: keep bgPos in range [-tileWidth, 0]
@@ -811,9 +828,7 @@ function updateAdventureLoop(timestamp) {
     }
   }
   
-  const absoluteDinoX = dinoX - adventureBgPos;
-  const currentTerrain = getTerrainHeight(absoluteDinoX);
-  const visualY = currentTerrain + dinoY + stepBob;
+  const visualY = dinoY + stepBob;
 
   if (dom.adventureDino) {
     dom.adventureDino.style.transform = `translate3d(0, ${-visualY}px, 0) rotate(${angle}rad) scale(${scaleX}, ${scaleY})`;
@@ -822,7 +837,7 @@ function updateAdventureLoop(timestamp) {
   // Update HP bars positions right above character heads
   if (dom.dinoHealthBar && !dom.dinoHealthBar.classList.contains('hidden')) {
     dom.dinoHealthBar.style.left = `${dinoX}px`;
-    dom.dinoHealthBar.style.transform = `translate3d(0, ${-(currentTerrain + dinoY + 105)}px, 0)`;
+    dom.dinoHealthBar.style.transform = `translate3d(0, ${-(dinoY + 105)}px, 0)`;
   }
   if (dom.robotHealthBar && !dom.robotHealthBar.classList.contains('hidden')) {
     dom.robotHealthBar.style.left = `${robotX}px`;

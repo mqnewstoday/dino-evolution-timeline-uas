@@ -692,17 +692,13 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 }
 
 /* --- 2D Adventure Game Styles --- */
+/* ─── Adventure Screen: full-viewport dark canvas ─── */
 .adventure-screen {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
   background: #05060a;
   z-index: 2000;
-  box-sizing: border-box;
-  opacity: 1;
-  transition: opacity 0.3s ease;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -712,17 +708,40 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 
 .adventure-screen.hidden {
   display: none !important;
-  opacity: 0;
 }
 
+/* ─── Adventure Stage: FIXED virtual resolution 800×450 ───
+   JavaScript scales this element to fill the available screen.
+   Everything inside (characters, HP bars, BG, popups) scales
+   proportionally — no CSS media queries needed for game content. */
 .adventure-stage {
   position: relative;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+  width: 800px;
+  height: 450px;
+  flex-shrink: 0;
   background: #0b0c13;
   overflow: hidden;
+  /* transform-origin set to top-left so JS scale is predictable */
+  transform-origin: top left;
+}
+
+/* ─── Mobile controls: OUTSIDE the scaled stage ─── */
+.adventure-controls-wrapper {
+  width: 100vw;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(16, 19, 31, 0.95);
+  border-top: 1px solid rgba(242, 211, 139, 0.2);
+  padding: 14px 16px;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+/* Hidden by default (desktop) */
+.adventure-controls-wrapper {
+  display: none;
 }
 
 .adventure-bg {
@@ -843,7 +862,7 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-.adventure-stage.shake {
+.adventure-screen.shake {
   animation: shakeStage 0.15s infinite;
 }
 
@@ -856,195 +875,24 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   100% { transform: translate(1px, -2px); }
 }
 
-@media (max-width: 768px) {
+/* ─── Since the stage is scale()d by JS, no adventure-specific
+   mobile overrides needed. Controls wrapper shows on touch only. ─── */
+
+/* Show mobile controls on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .adventure-controls-wrapper {
+    display: flex !important;
+  }
   .desktop-controls-hint {
     display: none;
   }
-  .adventure-hud-header {
-    top: 6px;
-    left: 6px;
-    right: 6px;
-    padding: 4px 8px;
-    border-radius: 4px;
-  }
-  .adventure-hud-header > div {
-    gap: 6px !important;
-  }
-  .adventure-title-group h1 {
+}
+
+/* Compact button sizing on very small phones */
+@media (max-width: 390px) {
+  .mobile-control-btn {
+    padding: 14px 16px;
     font-size: 0.85rem;
-  }
-  .adventure-hud-header .eyebrow {
-    display: none;
-  }
-  .adventure-logo {
-    width: 22px;
-    height: 22px;
-    padding: 1px;
-  }
-  .adventure-hud-header .primary-btn {
-    padding: 4px 8px;
-    font-size: 0.68rem;
-  }
-  .adventure-dino {
-    height: 70px;
-    bottom: 8%;
-    left: 10%;
-  }
-  .adventure-bg {
-    background-position: 0 78%;
-  }
-}
-
-/* Mobile Portrait Mode */
-@media (max-width: 768px) and (orientation: portrait) {
-  .adventure-stage {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    height: auto !important;
-    max-height: 48vh !important;
-  }
-
-  .mobile-controls-overlay {
-    display: flex;
-    position: relative;
-    bottom: auto;
-    left: auto;
-    right: auto;
-    width: 100%;
-    padding: 18px 12px;
-    box-sizing: border-box;
-    background: rgba(16, 19, 31, 0.95);
-    border-top: 1px solid rgba(242, 211, 139, 0.2);
-    justify-content: space-around;
-    gap: 15px;
-    pointer-events: auto;
-  }
-
-  .mobile-control-btn {
-    flex: 1;
-    padding: 16px 12px;
-    font-size: 0.85rem;
-    border-radius: 12px;
-    text-align: center;
-    white-space: nowrap;
-  }
-}
-
-/* Mobile Landscape Mode */
-@media (max-width: 768px) and (orientation: landscape) {
-  .adventure-stage {
-    width: 100%;
-    height: 100% !important;
-    max-height: 100% !important;
-  }
-
-  .mobile-controls-overlay {
-    display: flex;
-    position: absolute;
-    bottom: 20px;
-    left: 0;
-    right: 0;
-    padding: 0 40px;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 200;
-    pointer-events: none;
-    gap: 15px;
-  }
-
-  .mobile-control-btn {
-    pointer-events: auto;
-    padding: 14px 24px;
-    font-size: 0.85rem;
-    border-radius: 30px;
-    text-align: center;
-    white-space: nowrap;
-  }
-}
-
-/* Very small phones — shrink battle controls to avoid cropping */
-@media (max-width: 430px) {
-  .adventure-hud-header {
-    top: 6px;
-    left: 6px;
-    right: 6px;
-    padding: 6px 10px;
-  }
-  .adventure-title-group h1 {
-    font-size: 0.95rem;
-  }
-  .adventure-logo {
-    width: 26px;
-    height: 26px;
-  }
-  .adventure-hud-header .primary-btn {
-    padding: 5px 8px;
-    font-size: 0.68rem;
-  }
-  .adventure-dino {
-    height: 58px;
-  }
-  .adventure-robot {
-    height: 48px;
-  }
-}
-
-@media (max-width: 430px) and (orientation: portrait) {
-  .mobile-controls-overlay {
-    padding: 12px 8px;
-    gap: 8px;
-  }
-  .mobile-control-btn {
-    padding: 12px 8px;
-    font-size: 0.75rem;
-    border-radius: 8px;
-  }
-}
-
-@media (max-width: 430px) and (orientation: landscape) {
-  .mobile-controls-overlay {
-    padding: 0 15px;
-    gap: 8px;
-    bottom: 10px;
-  }
-  .mobile-control-btn {
-    padding: 10px 14px;
-    font-size: 0.75rem;
-    border-radius: 20px;
-  }
-  .adventure-hud-header {
-    top: 6px;
-    left: 6px;
-    right: 6px;
-    padding: 6px 10px;
-  }
-  .adventure-title-group h1 {
-    font-size: 0.95rem;
-  }
-  .adventure-logo {
-    width: 26px;
-    height: 26px;
-  }
-  .adventure-hud-header .primary-btn {
-    padding: 5px 8px;
-    font-size: 0.68rem;
-  }
-  .adventure-dino {
-    height: 58px;
-  }
-  .adventure-robot {
-    height: 48px;
-  }
-  .ending-card {
-    padding: 20px 18px;
-    width: min(320px, 92%);
-  }
-  .ending-card h2 {
-    font-size: 1.6rem;
-  }
-  .ending-actions {
-    flex-direction: column;
-    gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

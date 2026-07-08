@@ -361,17 +361,17 @@
             <button id="closeAdventureBtn" class="primary-btn small">Kembali ke Timeline</button>
           </div>
           
-          <!-- Desktop Keyboard Control Hint -->
+          <!-- Desktop Keyboard Control Hint (inside scaled stage) -->
           <div class="desktop-controls-hint">
             Tahan <strong>[D] / [→]</strong> Lari, <strong>[W] / [↑]</strong> Lompat, Tahan <strong>[Spasi] / [F]</strong> Serang
           </div>
         </div>
-        
-        <!-- Floating Mobile Control Buttons -->
-        <div class="mobile-controls-overlay">
-          <button id="mobileMajuBtn" class="mobile-control-btn maju-btn">Maju (Run)</button>
-          <button id="mobileLompatBtn" class="mobile-control-btn lompat-btn">Lompat (Jump)</button>
-          <button id="mobileSerangBtn" class="mobile-control-btn serang-btn">Serang (Attack)</button>
+
+        <!-- Mobile Controls: OUTSIDE the scaled stage so buttons stay full-size -->
+        <div class="adventure-controls-wrapper" id="adventureControlsWrapper">
+          <button id="mobileMajuBtn" class="mobile-control-btn maju-btn">▶ Maju</button>
+          <button id="mobileLompatBtn" class="mobile-control-btn lompat-btn">▲ Lompat</button>
+          <button id="mobileSerangBtn" class="mobile-control-btn serang-btn">⚔ Serang</button>
         </div>
       </section>
     </div>
