@@ -119,8 +119,21 @@ function triggerJump() {
   playSfx('jump');
 }
 
-function getTerrainHeight(x) {
-  return 0; // Ground is flat and uniform
+function getTerrainHeight(absoluteX) {
+  const stageHeight = dom.adventureStage ? dom.adventureStage.clientHeight : 400;
+  const tileWidth = stageHeight * bgImageRatio;
+  const u = ((absoluteX % tileWidth) + tileWidth) % tileWidth;
+  const t = u / tileWidth;
+  
+  let heightFactor = 0;
+  // The stone bridge is located at t in [0.22, 0.48]
+  if (t >= 0.22 && t <= 0.48) {
+    const mid = 0.35;
+    const dist = Math.abs(t - mid) / 0.13;
+    // Arch height goes up, max height is 8% of stageHeight
+    heightFactor = Math.max(0, 1 - dist * dist) * (stageHeight * 0.085);
+  }
+  return heightFactor;
 }
 
 function updateAdventureFrame() {
@@ -510,7 +523,9 @@ function updateAdventureLoop(timestamp) {
   }
 
   robotFloatOffset += 0.05;
-  const hoverY = robotY + (!robotIsDying ? Math.sin(robotFloatOffset) * 5 : 0);
+  const absoluteRobotX = robotX - adventureBgPos;
+  const robotTerrain = getTerrainHeight(absoluteRobotX);
+  const hoverY = robotTerrain + robotY + (!robotIsDying ? Math.sin(robotFloatOffset) * 5 : 0);
 
   if (isJumping) {
     verticalVelocity -= gravity;
@@ -611,9 +626,9 @@ function updateAdventureLoop(timestamp) {
   }
   adventureBgPos -= adventureCurrentSpeed;
   // Dynamic background tile width based on stage rendered height and image aspect ratio
-  // Since background height in CSS is 150%, the tile height is stageHeight * 1.5.
+  // Since background height in CSS is 100%, the tile height is stageHeight.
   const stageHeight = dom.adventureStage ? dom.adventureStage.clientHeight : 400;
-  const tileWidth = stageHeight * 1.5 * bgImageRatio;
+  const tileWidth = stageHeight * bgImageRatio;
 
   // Seamless infinite scroll: keep bgPos in range [-tileWidth, 0]
   if (adventureBgPos < -tileWidth) {
@@ -796,7 +811,9 @@ function updateAdventureLoop(timestamp) {
     }
   }
   
-  const visualY = dinoY + stepBob;
+  const absoluteDinoX = dinoX - adventureBgPos;
+  const currentTerrain = getTerrainHeight(absoluteDinoX);
+  const visualY = currentTerrain + dinoY + stepBob;
 
   if (dom.adventureDino) {
     dom.adventureDino.style.transform = `translate3d(0, ${-visualY}px, 0) rotate(${angle}rad) scale(${scaleX}, ${scaleY})`;
@@ -805,7 +822,7 @@ function updateAdventureLoop(timestamp) {
   // Update HP bars positions right above character heads
   if (dom.dinoHealthBar && !dom.dinoHealthBar.classList.contains('hidden')) {
     dom.dinoHealthBar.style.left = `${dinoX}px`;
-    dom.dinoHealthBar.style.transform = `translate3d(0, ${-(dinoY + 105)}px, 0)`;
+    dom.dinoHealthBar.style.transform = `translate3d(0, ${-(currentTerrain + dinoY + 105)}px, 0)`;
   }
   if (dom.robotHealthBar && !dom.robotHealthBar.classList.contains('hidden')) {
     dom.robotHealthBar.style.left = `${robotX}px`;

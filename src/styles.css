@@ -730,17 +730,17 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   top: 0;
   left: 0;
   width: 99999px;
-  height: 150%;
+  height: 100%;
   background-image: url('/assets/img/latar-belakang/latarbelakang.webp');
   background-size: auto 100%;
   background-repeat: repeat-x;
-  background-position: 0 80%;
+  background-position: bottom;
   will-change: transform;
 }
 
 .adventure-dino {
   position: absolute;
-  bottom: 12%;
+  bottom: 8%;
   left: 15%;
   height: 90px;
   width: auto;
@@ -861,32 +861,33 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
     display: none;
   }
   .adventure-hud-header {
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    padding: 8px 12px;
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
   }
   .adventure-hud-header > div {
-    gap: 8px !important;
+    gap: 6px !important;
   }
   .adventure-title-group h1 {
-    font-size: 1.1rem;
+    font-size: 0.85rem;
   }
   .adventure-hud-header .eyebrow {
     display: none;
   }
   .adventure-logo {
-    width: 32px;
-    height: 32px;
+    width: 22px;
+    height: 22px;
     padding: 1px;
   }
   .adventure-hud-header .primary-btn {
-    padding: 6px 10px;
-    font-size: 0.75rem;
+    padding: 4px 8px;
+    font-size: 0.68rem;
   }
   .adventure-dino {
     height: 70px;
-    bottom: 12%;
+    bottom: 8%;
     left: 10%;
   }
   .adventure-bg {
@@ -1053,7 +1054,7 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 /* Combat Battle Upgrades styling */
 .adventure-robot {
   position: absolute;
-  bottom: 12%;
+  bottom: 8%;
   height: 70px; /* Reduced from 90px */
   width: auto;
   object-fit: contain;
@@ -1063,7 +1064,7 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 @media (max-width: 768px) {
   .adventure-robot {
     height: 55px; /* Reduced from 70px */
-    bottom: 12%;
+    bottom: 8%;
   }
 }
 
