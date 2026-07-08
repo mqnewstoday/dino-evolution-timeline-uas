@@ -750,9 +750,9 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 
 .adventure-dino {
   position: absolute;
-  bottom: 8%;
+  bottom: 13%;
   left: 15%;
-  height: 90px;
+  height: 75px;
   width: auto;
   object-fit: contain;
   z-index: 10;
@@ -801,19 +801,20 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 /* Desktop controls hint */
 .desktop-controls-hint {
   position: absolute;
-  bottom: 20px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(16, 19, 31, 0.85);
   border: 1px solid rgba(242, 211, 139, 0.3);
-  padding: 10px 20px;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 0.72rem;
   color: #fff;
   z-index: 100;
   box-shadow: 4px 4px 0 #05060a;
   pointer-events: none;
   text-align: center;
+  white-space: nowrap;
 }
 
 /* Floating mobile controls overlay */
@@ -893,18 +894,11 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
 /* Combat Battle Upgrades styling */
 .adventure-robot {
   position: absolute;
-  bottom: 8%;
-  height: 70px; /* Reduced from 90px */
+  bottom: 13%;
+  height: 58px;
   width: auto;
   object-fit: contain;
   z-index: 10;
-}
-
-@media (max-width: 768px) {
-  .adventure-robot {
-    height: 55px; /* Reduced from 70px */
-    bottom: 8%;
-  }
 }
 
 .health-bar-container {

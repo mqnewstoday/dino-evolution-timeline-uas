@@ -895,13 +895,11 @@ function setupAdventureEvents() {
         setAdventureState('attack');
         spawnDinoProjectile();
       }
-    } else {
-      setAdventureState('attack');
     }
   });
   dom.mobileSerangBtn?.addEventListener('pointerup', e => {
     e.preventDefault();
-    if (state.adventureState === 'attack') {
+    if (introState === 'fight' && state.adventureState === 'attack') {
       setAdventureState('idle');
     }
   });
@@ -929,8 +927,6 @@ export function handleAdventureKeyDown(event) {
           setAdventureState('attack');
           spawnDinoProjectile();
         }
-      } else {
-        setAdventureState('attack');
       }
     }
   }

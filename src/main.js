@@ -838,15 +838,37 @@ function setupEvents() {
 }
 
 function boot() {
-  setupThree();
+  try {
+    setupThree();
+  } catch (err) {
+    console.warn("Three.js/WebGL initialization failed:", err);
+  }
+
   setupEvents();
   updateLockedEraStyles();
-  applyGraphicsSettings();
-  selectEra(state.era);
+
+  try {
+    applyGraphicsSettings();
+  } catch (err) {
+    console.warn("Failed to apply graphics settings:", err);
+  }
+
+  try {
+    selectEra(state.era);
+  } catch (err) {
+    console.warn("Failed to select initial era:", err);
+  }
+
   updateDexCount();
   preloadAdventureAssets(true);
   requestAnimationFrame(layoutTimelineNodes);
-  animate();
+
+  try {
+    animate();
+  } catch (err) {
+    console.warn("Animate loop failed:", err);
+  }
+
   showToast('Simulasi aktif: timeline interaktif + 3D viewer.');
 }
 
