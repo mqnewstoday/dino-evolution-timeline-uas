@@ -298,12 +298,12 @@ const state = {
   eraToAutoplay: null
 };
 
+const eraOrder = Object.keys(ERAS);
+
 initAudio(BASE_URL, dom, state);
 initUiModals(dom, state, DINOS, ERAS, QUIZ, selectDino, persist, showToast);
 initThreeViewer(BASE_URL, dom, state, showToast, DINOS);
 initAdventure(BASE_URL, dom, state, eraOrder, ERAS, selectEra, persist, updateLockedEraStyles, showToast);
-
-const eraOrder = Object.keys(ERAS);
 
 let particleCtx, particles = [];
 let animationFrame;
