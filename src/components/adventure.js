@@ -557,12 +557,15 @@ function updateAdventureLoop(timestamp) {
     if (robotX > robotBaseXval) {
       robotX -= 1.6;
     }
-    adventureSpeed = 0; // No BG scroll during intro — characters move, not the world
+    adventureSpeed = 2.4;
     if (dinoX >= targetDinoX && robotX <= robotBaseXval) {
       dinoX = targetDinoX;
       robotX = robotBaseXval;
       setAdventureState('idle');
       introState = 'fight';
+      // Reset BG position cleanly so mobile doesn't bounce on first wrap
+      adventureBgPos = 0;
+      adventureCurrentSpeed = 0;
       
       dom.dinoHealthBar?.classList.remove('hidden');
       dom.robotHealthBar?.classList.remove('hidden');
