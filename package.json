@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@vitejs/plugin-basic-ssl": "latest",
-    "vite": "latest",
-    "three": "latest"
+    "three": "latest",
+    "vite": "latest"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "sharp": "^0.35.3"
+  }
 }

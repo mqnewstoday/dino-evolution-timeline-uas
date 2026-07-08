@@ -308,9 +308,20 @@
       <!-- 2D Dino Adventure Page -->
       <section id="adventureScreen" class="adventure-screen hidden">
         <div class="adventure-stage" id="adventureStage">
+          <!-- Adventure Loader Overlay -->
+          <div id="adventureLoader" class="adventure-loader-overlay">
+            <div class="loader-card glass">
+              <div class="loader-spinner"></div>
+              <h2 id="loaderTitle">Mempersiapkan Arena...</h2>
+              <div class="loader-progress-bar">
+                <div id="loaderProgressFill" class="loader-progress-fill" style="width: 0%;"></div>
+              </div>
+              <p id="loaderStatusText" class="loader-status-text">Memulai unduhan...</p>
+            </div>
+          </div>
           <div class="adventure-bg" id="adventureBg"></div>
-          <img id="adventureDino" src="./assets/img/dino-sprite/Dino1.png" alt="Dino Sprite" class="adventure-dino" />
-          <img id="adventureRobot" src="./assets/img/robot-sprite/R-Silence.png" alt="Robot Enemy" class="adventure-robot hidden" />
+          <img id="adventureDino" src="./assets/img/dino-sprite/Dino1.webp" alt="Dino Sprite" class="adventure-dino" />
+          <img id="adventureRobot" src="./assets/img/robot-sprite/R-Silence.webp" alt="Robot Enemy" class="adventure-robot hidden" />
           
           <!-- Health Bars -->
           <div id="dinoHealthBar" class="health-bar-container hidden">

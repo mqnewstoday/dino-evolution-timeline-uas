@@ -723,13 +723,13 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
+  width: 200%;
   height: 100%;
-  background-image: url('/assets/img/latar-belakang/latarbelakang.png');
-  background-size: auto 150%;
+  background-image: url('/assets/img/latar-belakang/latarbelakang.webp');
+  background-size: 50% 150%;
   background-repeat: repeat-x;
   background-position: 0 80%;
-  will-change: background-position-x;
+  will-change: transform;
 }
 
 .adventure-dino {
@@ -1203,4 +1203,85 @@ body[data-era="extinction"] { --accent: #ff5964; --era-bg: linear-gradient(135de
   cursor: not-allowed;
   background: #33333b !important;
   border-color: #555 !important;
+}
+
+/* --- Adventure Loader Overlay --- */
+.adventure-loader-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(11, 12, 19, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  transition: opacity 0.4s ease-out;
+}
+
+.adventure-loader-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-card {
+  text-align: center;
+  max-width: 320px;
+  width: 90%;
+  padding: 30px 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid rgba(217, 200, 141, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.loader-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(217, 200, 141, 0.15);
+  border-left-color: var(--accent, #d9c88d);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+.loader-card h2 {
+  font-size: 1.25rem;
+  color: #fff;
+  margin: 0 0 15px 0;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  text-shadow: 2px 2px #05060a;
+}
+
+.loader-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.loader-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent, #d9c88d), #ff8b35);
+  width: 0%;
+  transition: width 0.1s ease-out;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.loader-status-text {
+  font-size: 0.8rem;
+  color: #a0a0b0;
+  margin: 0;
+  font-style: italic;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
