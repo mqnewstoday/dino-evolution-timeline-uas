@@ -31,6 +31,16 @@
             <span>Keyboard: 1-4, ←/→, D, Q, S, C</span>
           </div>
         </div>
+        
+        <!-- Start Screen Footer -->
+        <footer class="start-footer">
+          <p>© 2026 Dino Evolution Timeline. All Rights Reserved.</p>
+          <div class="footer-links">
+            <a href="https://github.com/mqnewstoday/dino-evolution-timeline-uas" target="_blank" rel="noopener noreferrer">📂 GitHub Repository</a>
+            <span>•</span>
+            <a href="https://www.youtube.com/@DinoEvolutionTimeline" target="_blank" rel="noopener noreferrer">🎥 YouTube Channel</a>
+          </div>
+        </footer>
       </section>
 
       <header class="topbar glass">
@@ -290,16 +300,44 @@
             <h2>Profil Pengembang</h2>
             <button class="close-btn">×</button>
           </div>
-          <div class="dev-info-layout" style="display: flex; flex-direction: column; gap: 16px; color: #fff;">
-            <div class="dev-card-details" style="display: grid; gap: 10px; border: 2px solid #d9c88d; border-radius: 6px; padding: 14px; background: #11131f; box-shadow: 4px 4px 0 #05060a;">
-              <div><strong>Nama:</strong> Arye Burhanudin</div>
-              <div><strong>NIM:</strong> 2341008</div>
-              <div><strong>Mata Kuliah:</strong> Pemrograman Grafis</div>
-              <div><strong>Luaran Penugasan:</strong> UAS</div>
+          <div class="dev-info-layout">
+            <!-- Kolom Kiri: Profil Pengembang -->
+            <div class="dev-left-column">
+              <div class="dev-card-details">
+                <div><strong>Nama:</strong> Arye Burhanudin</div>
+                <div><strong>NIM:</strong> 2341008</div>
+                <div><strong>Mata Kuliah:</strong> Pemrograman Grafis</div>
+                <div><strong>Luaran Penugasan:</strong> UAS (Artikel & Video)</div>
+                <div><strong>Institusi:</strong> STT Mandala Bandung</div>
+                <div><strong>Dosen Pengampu:</strong> ASEP HILMI MUTAKIN S.T., M.Kom.</div>
+              </div>
+              <div class="dev-description">
+                <strong>Deskripsi Singkat Proyek:</strong><br>
+                Simulasi interaktif 3D berbasis WebGL (Three.js) untuk mempelajari garis waktu evolusi dinosaurus dari era Triassic hingga kepunahan massal. Dilengkapi dengan visualisasi model, kuis edukatif, DinoDex, dan perbandingan ukuran skala dinosaurus secara langsung.
+              </div>
             </div>
-            <div class="dev-description" style="line-height: 1.6; color: #f0dfaa; border-left: 3px solid var(--accent, #f2d38b); padding-left: 12px; font-size: 0.9rem;">
-              <strong>Deskripsi Singkat Game:</strong><br>
-              Simulasi interaktif 3D berbasis WebGL (Three.js) untuk mempelajari garis waktu evolusi dinosaurus dari era Triassic hingga kepunahan massal. Dilengkapi dengan visualisasi model, kuis edukatif, DinoDex, dan perbandingan ukuran skala dinosaurus secara langsung.
+            
+            <!-- Kolom Kanan: Tab Media Switcher -->
+            <div class="dev-right-column">
+              <div class="media-tab-headers">
+                <button type="button" class="tab-btn active" data-target="video-tab">🎥 Video Demo</button>
+                <button type="button" class="tab-btn" data-target="pdf-tab">📄 Artikel Ilmiah</button>
+              </div>
+              <div class="media-tab-content">
+                <!-- Tab Video -->
+                <div id="video-tab" class="tab-pane active">
+                  <div class="video-container" id="devVideoContainer">
+                    <!-- YouTube Iframe disuntikkan dinamis via JS -->
+                  </div>
+                </div>
+                <!-- Tab PDF -->
+                <div id="pdf-tab" class="tab-pane">
+                  <div class="pdf-container" id="devPdfContainer">
+                    <!-- GDrive PDF Iframe disuntikkan dinamis via JS -->
+                  </div>
+                  <a href="https://drive.google.com/file/d/1KrWxK57T8GLfoluV_KKz6KO7yPqTu_ka/view?usp=sharing" target="_blank" class="pdf-external-btn">Buka PDF di Tab Baru ↗</a>
+                </div>
+              </div>
             </div>
           </div>
         </form>

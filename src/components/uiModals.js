@@ -16,12 +16,69 @@ export function initUiModals(domElements, gameState, gameDinos, gameEras, gameQu
   selectDinoFn = selectDino;
   persistFn = persist;
   showToastFn = showToast;
+
+  // Cleanup iframes and reset tabs on close
+  if (dom.devModal) {
+    dom.devModal.addEventListener('close', () => {
+      const vidContainer = dom.devModal.querySelector('#devVideoContainer');
+      const pdfContainer = dom.devModal.querySelector('#devPdfContainer');
+      if (vidContainer) vidContainer.innerHTML = '';
+      if (pdfContainer) pdfContainer.innerHTML = '';
+
+      // Reset to first tab (video tab) on close
+      const parent = dom.devModal.querySelector('.dev-right-column');
+      if (parent) {
+        parent.querySelectorAll('.media-tab-headers .tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.target === 'video-tab');
+        });
+        parent.querySelectorAll('.media-tab-content .tab-pane').forEach(pane => {
+          pane.classList.toggle('active', pane.id === 'video-tab');
+        });
+      }
+    });
+  }
 }
 
 export function openSettings() { dom.settingsModal.showModal(); }
 export function openDex() { renderDex(); dom.dexModal.showModal(); }
 export function openHelp() { dom.helpModal.showModal(); }
-export function openDev() { dom.devModal.showModal(); }
+
+export function openDev() {
+  // Inject YouTube Video
+  const vidContainer = dom.devModal.querySelector('#devVideoContainer');
+  if (vidContainer && !vidContainer.querySelector('iframe')) {
+    vidContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/vUq9wKymG1Q" title="Video Demo Dino Evolution Timeline" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+
+  // Inject Google Drive PDF Preview
+  const pdfContainer = dom.devModal.querySelector('#devPdfContainer');
+  if (pdfContainer && !pdfContainer.querySelector('iframe')) {
+    pdfContainer.innerHTML = `<iframe src="https://drive.google.com/file/d/1KrWxK57T8GLfoluV_KKz6KO7yPqTu_ka/preview" title="Artikel Ilmiah Dino Evolution Timeline" allow="autoplay"></iframe>`;
+  }
+
+  // Bind tab switcher clicks
+  const tabBtns = dom.devModal.querySelectorAll('.media-tab-headers .tab-btn');
+  tabBtns.forEach(btn => {
+    btn.removeEventListener('click', handleTabClick);
+    btn.addEventListener('click', handleTabClick);
+  });
+
+  dom.devModal.showModal();
+}
+
+function handleTabClick(e) {
+  const btn = e.currentTarget;
+  const targetId = btn.dataset.target;
+  const parent = btn.closest('.dev-right-column');
+
+  // Deactivate all tabs
+  parent.querySelectorAll('.media-tab-headers .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Switch content panel
+  parent.querySelectorAll('.media-tab-content .tab-pane').forEach(pane => pane.classList.remove('active'));
+  parent.querySelector(`#${targetId}`)?.classList.add('active');
+}
 
 export function renderDex() {
   const ids = Object.keys(DINOS);
